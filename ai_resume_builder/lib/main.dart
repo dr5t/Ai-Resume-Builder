@@ -37,6 +37,10 @@ class ResumeBuilderApp extends StatelessWidget {
   }
 }
 
+import 'package:flutter_animate/flutter_animate.dart';
+import 'dart:ui';
+import '../widgets/glass_container.dart';
+
 /// Main shell with bottom navigation
 class MainShell extends StatelessWidget {
   const MainShell({super.key});
@@ -52,68 +56,121 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<AppProvider>();
     final index = provider.currentNavIndex;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      body: IndexedStack(
-        index: index,
-        children: _screens,
-      ),
-      bottomNavigationBar: Container(
+      extendBody: true, // Content flows under the transparent bottom nav
+      body: Container(
         decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: Theme.of(context).dividerTheme.color ?? Colors.grey.withAlpha(50),
-            ),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? [
+                    AppTheme.primaryDark,
+                    AppTheme.primaryDark.withBlue(40),
+                    const Color(0xFF0F0C29),
+                  ]
+                : [
+                    AppTheme.primaryLight,
+                    const Color(0xFFE8EBFA),
+                    AppTheme.primaryLight,
+                  ],
           ),
         ),
-        child: NavigationBar(
-          selectedIndex: index,
-          onDestinationSelected: provider.setNavIndex,
-          backgroundColor: Theme.of(context).cardTheme.color,
-          indicatorColor: AppTheme.accent.withAlpha(30),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          height: 65,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_rounded),
-              selectedIcon: Icon(Icons.home_rounded, color: AppTheme.accent),
-              label: 'Home',
+        child: IndexedStack(
+          index: index,
+          children: _screens,
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: GlassContainer(
+            borderRadius: BorderRadius.circular(24),
+            blur: 20,
+            opacity: isDark ? 0.15 : 0.4,
+            child: NavigationBar(
+              selectedIndex: index,
+              onDestinationSelected: provider.setNavIndex,
+              backgroundColor: Colors.transparent,
+              indicatorColor: AppTheme.accent.withAlpha(isDark ? 50 : 30),
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+              height: 65,
+              elevation: 0,
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_rounded),
+                  selectedIcon: Icon(Icons.home_rounded, color: AppTheme.accent),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.auto_awesome_rounded),
+                  selectedIcon: Icon(Icons.auto_awesome_rounded, color: AppTheme.accent),
+                  label: 'AI Tools',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.analytics_rounded),
+                  selectedIcon: Icon(Icons.analytics_rounded, color: AppTheme.accent),
+                  label: 'Analytics',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.settings_rounded),
+                  selectedIcon: Icon(Icons.settings_rounded, color: AppTheme.accent),
+                  label: 'Settings',
+                ),
+              ],
             ),
-            NavigationDestination(
-              icon: Icon(Icons.auto_awesome_rounded),
-              selectedIcon: Icon(Icons.auto_awesome_rounded, color: AppTheme.accent),
-              label: 'AI Tools',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.analytics_rounded),
-              selectedIcon: Icon(Icons.analytics_rounded, color: AppTheme.accent),
-              label: 'Analytics',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_rounded),
-              selectedIcon: Icon(Icons.settings_rounded, color: AppTheme.accent),
-              label: 'Settings',
-            ),
-          ],
+          ),
         ),
       ),
       // Floating AI chatbot button
       floatingActionButton: index == 0
           ? null // Home has its own FAB
-          : FloatingActionButton(
-              heroTag: 'chatbot',
-              mini: true,
-              backgroundColor: AppTheme.accent,
-              foregroundColor: Colors.white,
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const ChatbotScreen(),
+          : Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.accent.withAlpha(100),
+                    blurRadius: 20,
+                    spreadRadius: 2,
                   ),
-                );
-              },
-              child: const Icon(Icons.smart_toy_rounded, size: 20),
-            ),
+                ],
+              ),
+              child: FloatingActionButton(
+                heroTag: 'chatbot_global',
+                mini: true,
+                backgroundColor: AppTheme.accent,
+                foregroundColor: Colors.white,
+                onPressed: () {
+                  Navigator.of(context).push(
+                    PageRouteBuilder(
+                      pageBuilder: (c, a1, a2) => const ChatbotScreen(),
+                      transitionsBuilder: (c, animation, a2, child) {
+                        return SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 1),
+                            end: Offset.zero,
+                          ).animate(CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutExpo,
+                          )),
+                          child: FadeTransition(opacity: animation, child: child),
+                        );
+                      },
+                      transitionDuration: const Duration(milliseconds: 300),
+                    ),
+                  );
+                },
+                child: const Icon(Icons.smart_toy_rounded, size: 20),
+              ),
+            ).animate(onPlay: (c) => c.repeat(reverse: true)).scale(
+                begin: const Offset(1, 1),
+                end: const Offset(1.05, 1.05),
+                duration: 1500.ms,
+                curve: Curves.easeInOut,
+              ),
     );
   }
 }

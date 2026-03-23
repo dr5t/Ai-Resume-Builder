@@ -3,20 +3,20 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   // Primary Colors
-  static const Color primaryDark = Color(0xFF1A1B2E);
-  static const Color primaryLight = Color(0xFFF8F9FC);
-  static const Color accent = Color(0xFF6C63FF);
-  static const Color accentLight = Color(0xFF8B83FF);
-  static const Color accentDark = Color(0xFF4A42D4);
-  static const Color teal = Color(0xFF00BFA6);
-  static const Color coral = Color(0xFFFF6B6B);
+  static const Color primaryDark = Color(0xFF0B0914); // Deep dark for neon contrast
+  static const Color primaryLight = Color(0xFFF4F6FF);
+  static const Color accent = Color(0xFF7F00FF); // Deep Purple Neon
+  static const Color accentLight = Color(0xFFE100FF); // Pink Neon
+  static const Color accentDark = Color(0xFF00C6FF); // Cyan Neon
+  static const Color teal = Color(0xFF00C6FF); // Mapping teal to Cyan Neon
+  static const Color coral = Color(0xFFFF2A2A); // Neon Red
   static const Color gold = Color(0xFFFFD93D);
   
   // Surface Colors
-  static const Color surfaceDark = Color(0xFF232442);
+  static const Color surfaceDark = Color(0xFF13111C);
   static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color cardDark = Color(0xFF2A2B4A);
-  static const Color cardLight = Color(0xFFF0F1F8);
+  static const Color cardDark = Color(0xFF1E1A2F);
+  static const Color cardLight = Color(0xFFE8EBFA);
 
   static ThemeData get darkTheme => ThemeData(
         brightness: Brightness.dark,
