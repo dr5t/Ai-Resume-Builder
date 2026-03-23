@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'widgets/glass_container.dart';
 import 'theme/app_theme.dart';
 import 'services/app_provider.dart';
 import 'screens/splash_screen.dart';
@@ -36,10 +38,6 @@ class ResumeBuilderApp extends StatelessWidget {
     );
   }
 }
-
-import 'package:flutter_animate/flutter_animate.dart';
-import 'dart:ui';
-import '../widgets/glass_container.dart';
 
 /// Main shell with bottom navigation
 class MainShell extends StatelessWidget {

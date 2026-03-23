@@ -6,6 +6,7 @@ import '../services/app_provider.dart';
 import '../models/resume_model.dart';
 import '../theme/app_theme.dart';
 import 'resume_form_screen.dart';
+import '../widgets/glass_container.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -157,11 +158,23 @@ class HomeScreen extends StatelessWidget {
           ],
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'homeCreate',
-        onPressed: () => _showCreateDialog(context, provider),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('New'),
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: AppTheme.accent.withAlpha(80),
+              blurRadius: 15,
+              spreadRadius: 2,
+            ),
+          ],
+        ),
+        child: FloatingActionButton.extended(
+          heroTag: 'homeCreate',
+          onPressed: () => _showCreateDialog(context, provider),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('New'),
+        ),
       )
           .animate()
           .scale(
@@ -285,13 +298,12 @@ class _CreateOption extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        child: Container(
+        child: GlassContainer(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: color.withAlpha(15),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: color.withAlpha(40)),
-          ),
+          borderRadius: BorderRadius.circular(14),
+          color: color,
+          opacity: 0.1,
+          border: Border.all(color: color.withAlpha(60)),
           child: Column(
             children: [
               Icon(icon, color: color, size: 32),
@@ -329,13 +341,12 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Container(
+      child: GlassContainer(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: color.withAlpha(20),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withAlpha(40)),
-        ),
+        color: color,
+        opacity: 0.1,
+        border: Border.all(color: color.withAlpha(40)),
+        borderRadius: BorderRadius.circular(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -397,15 +408,13 @@ class _ResumeCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(16),
-          child: Container(
+          child: GlassContainer(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: color.withAlpha(50),
-                width: 1,
-              ),
+            borderRadius: BorderRadius.circular(16),
+            color: Theme.of(context).cardTheme.color,
+            border: Border.all(
+              color: color.withAlpha(80),
+              width: 1,
             ),
             child: Row(
               children: [
