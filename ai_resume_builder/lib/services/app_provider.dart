@@ -1,37 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/resume_model.dart';
 import '../services/storage_service.dart';
 
 enum UserRole { user, admin, superAdmin }
 
-class MockUser {
+class UserModel {
   final String id;
-  final String username;
+  final String email;
   UserRole role;
 
-  MockUser(this.id, this.username, this.role);
+  UserModel(this.id, this.email, this.role);
 }
 
 class AppProvider extends ChangeNotifier {
   // Auth state
-  bool _isLoggedIn = false;
-  UserRole _currentUserRole = UserRole.user;
-  MockUser? _currentUser;
+  User? _firebaseUser;
+  UserModel? _currentUser;
+  List<UserModel> _allUsers = [];
 
-  bool get isLoggedIn => _isLoggedIn;
-  UserRole get currentUserRole => _currentUserRole;
-  MockUser? get currentUser => _currentUser;
-
-  // Mock DB for dashboard management
-  final List<MockUser> _registeredUsers = [
-    MockUser('1', 'superadmin', UserRole.superAdmin),
-    MockUser('2', 'admin', UserRole.admin),
-    MockUser('3', 'user', UserRole.user),
-    MockUser('4', 'testuser', UserRole.user),
-  ];
-
-  List<MockUser> get allUsers => _registeredUsers;
+  bool get isLoggedIn => _firebaseUser != null;
+  UserRole get currentUserRole => _currentUser?.role ?? UserRole.user;
+  UserModel? get currentUser => _currentUser;
+  List<UserModel> get allUsers => _allUsers;
 
   List<ResumeData> _resumes = [];
   ResumeData? _currentResume;
@@ -76,8 +69,59 @@ class AppProvider extends ChangeNotifier {
     _resumes = await StorageService.loadResumes();
     _isDarkMode = await StorageService.isDarkMode();
 
+    FirebaseAuth.instance.authStateChanges().listen((User? user) async {
+      _firebaseUser = user;
+      if (user != null) {
+        await _fetchUserRole(user.uid, user.email ?? '');
+      } else {
+        _currentUser = null;
+        _allUsers = [];
+      }
+      notifyListeners();
+    });
+
     _isLoading = false;
     notifyListeners();
+  }
+
+  Future<void> _fetchUserRole(String uid, String email) async {
+    try {
+      final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+      if (doc.exists) {
+        final roleStr = doc.data()?['role'] ?? 'user';
+        final role = roleStr == 'superAdmin' 
+            ? UserRole.superAdmin 
+            : (roleStr == 'admin' ? UserRole.admin : UserRole.user);
+        _currentUser = UserModel(uid, email, role);
+      } else {
+        _currentUser = UserModel(uid, email, UserRole.user);
+        await FirebaseFirestore.instance.collection('users').doc(uid).set({
+          'email': email,
+          'role': 'user',
+        });
+      }
+      
+      if (_currentUser!.role != UserRole.user) {
+        _fetchAllUsers();
+      }
+    } catch (e) {
+      debugPrint("Error fetching role: $e");
+    }
+  }
+
+  Future<void> _fetchAllUsers() async {
+    try {
+      final snap = await FirebaseFirestore.instance.collection('users').get();
+      _allUsers = snap.docs.map((doc) {
+        final data = doc.data();
+        final roleStr = data['role'] ?? 'user';
+        final role = roleStr == 'superAdmin' 
+            ? UserRole.superAdmin 
+            : (roleStr == 'admin' ? UserRole.admin : UserRole.user);
+        return UserModel(doc.id, data['email'] ?? '', role);
+      }).toList();
+      notifyListeners();
+    } catch (_) {}
   }
 
   void setNavIndex(int index) {
@@ -92,48 +136,67 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ─── Authentication ──────────────────────────────────────────────────
-  Future<bool> login(String username, String password) async {
+  Future<String?> login(String email, String password) async {
     _isLoading = true;
     notifyListeners();
 
-    await Future.delayed(const Duration(seconds: 1)); // Simulate network
-
     try {
-      final user = _registeredUsers.firstWhere(
-        (u) => u.username.toLowerCase() == username.toLowerCase(),
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
       );
-      _currentUser = user;
-      _currentUserRole = user.role;
-      _isLoggedIn = true;
-    } catch (_) {
-      // Create new user fallback for easy testing
-      final newUser = MockUser(const Uuid().v4(), username, UserRole.user);
-      _registeredUsers.add(newUser);
-      _currentUser = newUser;
-      _currentUserRole = UserRole.user;
-      _isLoggedIn = true;
+      _isLoading = false;
+      notifyListeners();
+      return null;
+    } on FirebaseAuthException catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return e.message;
     }
-
-    _isLoading = false;
-    notifyListeners();
-    return true;
   }
 
-  void logout() {
-    _isLoggedIn = false;
-    _currentUser = null;
-    _currentUserRole = UserRole.user;
+  Future<String?> signup(String email, String password) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      if (cred.user != null) {
+        await FirebaseFirestore.instance.collection('users').doc(cred.user!.uid).set({
+          'email': email,
+          'role': 'user',
+        });
+      }
+      _isLoading = false;
+      notifyListeners();
+      return null;
+    } on FirebaseAuthException catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return e.message;
+    }
+  }
+
+  Future<void> logout() async {
+    await FirebaseAuth.instance.signOut();
     _currentNavIndex = 0;
     notifyListeners();
   }
 
-  void updateUserRole(String userId, UserRole newRole) {
-    if (_currentUserRole == UserRole.superAdmin) {
-      final idx = _registeredUsers.indexWhere((u) => u.id == userId);
-      if (idx != -1) {
-        _registeredUsers[idx].role = newRole;
-        notifyListeners();
-      }
+  Future<void> updateUserRole(String userId, UserRole newRole) async {
+    if (currentUserRole == UserRole.superAdmin) {
+      try {
+        final roleStr = newRole == UserRole.superAdmin 
+            ? 'superAdmin' 
+            : (newRole == UserRole.admin ? 'admin' : 'user');
+        await FirebaseFirestore.instance.collection('users').doc(userId).update({
+          'role': roleStr,
+        });
+        await _fetchAllUsers();
+      } catch (_) {}
     }
   }
 

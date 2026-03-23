@@ -14,17 +14,39 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _isSignUp = false;
 
-  Future<void> _handleLogin() async {
-    final username = _usernameController.text.trim();
-    if (username.isEmpty) return;
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppTheme.coral,
+      ),
+    );
+  }
+
+  Future<void> _handleAuth() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      _showError('Please enter both email and password.');
+      return;
+    }
 
     final provider = context.read<AppProvider>();
-    await provider.login(username, _passwordController.text);
+    String? error;
+    if (_isSignUp) {
+      error = await provider.signup(email, password);
+    } else {
+      error = await provider.login(email, password);
+    }
 
-    if (mounted) {
+    if (error != null) {
+      _showError(error);
+    } else if (mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const MainShell()),
       );
@@ -33,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -83,14 +105,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       .scale(begin: const Offset(1, 1), end: const Offset(1.1, 1.1), duration: 2.seconds),
                   const SizedBox(height: 24),
                   Text(
-                    'Welcome Back',
+                    _isSignUp ? 'Create Account' : 'Welcome Back',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Enter testing credentials\n(e.g., superadmin, admin, user)',
+                    _isSignUp ? 'Sign up to build your AI Resume' : 'Log in to continue your journey',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).textTheme.bodyMedium?.color?.withAlpha(150),
@@ -98,10 +120,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 32),
                   TextField(
-                    controller: _usernameController,
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
-                      hintText: 'Username',
-                      prefixIcon: const Icon(Icons.person_outline_rounded),
+                      hintText: 'Email',
+                      prefixIcon: const Icon(Icons.email_outlined),
                       filled: true,
                       fillColor: Theme.of(context).cardTheme.color?.withAlpha(isDark ? 50 : 150),
                       border: OutlineInputBorder(
@@ -115,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _passwordController,
                     obscureText: true,
                     decoration: InputDecoration(
-                      hintText: 'Password (Optional)',
+                      hintText: 'Password',
                       prefixIcon: const Icon(Icons.password_rounded),
                       filled: true,
                       fillColor: Theme.of(context).cardTheme.color?.withAlpha(isDark ? 50 : 150),
@@ -130,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: provider.isLoading ? null : _handleLogin,
+                      onPressed: provider.isLoading ? null : _handleAuth,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.accent,
                         shape: RoundedRectangleBorder(
@@ -146,9 +169,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 strokeWidth: 2,
                               ),
                             )
-                          : const Text(
-                              'Login',
-                              style: TextStyle(
+                          : Text(
+                              _isSignUp ? 'Sign Up' : 'Login',
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
@@ -156,6 +179,20 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: provider.isLoading
+                        ? null
+                        : () {
+                            setState(() {
+                              _isSignUp = !_isSignUp;
+                            });
+                          },
+                    child: Text(
+                      _isSignUp ? 'Already have an account? Log in' : 'Don\'t have an account? Sign up',
+                      style: TextStyle(color: AppTheme.accent.withAlpha(200)),
+                    ),
+                  )
                 ],
               ),
             ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.1, duration: 500.ms, curve: Curves.easeOutQuad),

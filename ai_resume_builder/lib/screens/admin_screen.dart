@@ -92,7 +92,7 @@ class AdminScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  user.username,
+                                  user.email,
                                   style: const TextStyle(fontWeight: FontWeight.bold),
                                 ),
                                 Row(

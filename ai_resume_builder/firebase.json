@@ -1,0 +1,28 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "ai-resume-builder-2026",
+          "appId": "1:998530069396:android:4ab59ec4f1acb320c8d581",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "ai-resume-builder-2026",
+          "configurations": {
+            "android": "1:998530069396:android:4ab59ec4f1acb320c8d581",
+            "web": "1:998530069396:web:b2f911763858ee46c8d581"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "nam5",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

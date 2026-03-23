@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "998530069396",
+    "project_id": "ai-resume-builder-2026",
+    "storage_bucket": "ai-resume-builder-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:998530069396:android:4ab59ec4f1acb320c8d581",
+        "android_client_info": {
+          "package_name": "com.example.ai_resume_builder"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDeRi0wBLdU1eEmcacHIhlDI8Y0gDcfrPw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
