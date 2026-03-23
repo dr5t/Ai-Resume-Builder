@@ -1,47 +1,30 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:cloud_functions/cloud_functions.dart';
 import 'storage_service.dart';
 
 class AiService {
-  static const _baseUrl =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
-
   static Future<String?> _callGemini(String prompt) async {
     final storedKey = await StorageService.getApiKey();
-    // Default API key fallback (as specified in your limit.js logic)
+    // Default API key fallback
     const defaultApiKey = 'YOUR_DEFAULT_API_KEY_HERE';
     
     final apiKeyToUse = (storedKey != null && storedKey.isNotEmpty) 
         ? storedKey 
         : defaultApiKey;
 
-    if (apiKeyToUse == 'YOUR_DEFAULT_API_KEY_HERE') {
-      // NOTE: For safety during development, if it's the placeholder, we still abort
-      // unless you replace it with an actual working default key.
-      // return null; 
-    }
-
     try {
-      final response = await http.post(
-        Uri.parse('$_baseUrl?key=$apiKeyToUse'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'contents': [
-            {
-              'parts': [
-                {'text': prompt}
-              ]
-            }
-          ]
-        }),
-      );
+      final callable = FirebaseFunctions.instance.httpsCallable('generateGeminiContent');
+      final result = await callable.call({
+        'prompt': prompt,
+        'userKey': apiKeyToUse != defaultApiKey ? apiKeyToUse : null,
+      });
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['candidates']?[0]?['content']?['parts']?[0]?['text'];
+      if (result.data != null && result.data['text'] != null) {
+        return result.data['text'] as String;
       }
     } catch (e) {
       // Silently fail – AI is optional
+      print("Cloud Function Error: $e");
     }
     return null;
   }
