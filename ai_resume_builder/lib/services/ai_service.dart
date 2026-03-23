@@ -23,7 +23,7 @@ class AiService {
 
     try {
       final response = await http.post(
-        Uri.parse('$_baseUrl?key=$apiKey'),
+        Uri.parse('$_baseUrl?key=$apiKeyToUse'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'contents': [
