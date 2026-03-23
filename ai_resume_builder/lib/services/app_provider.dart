@@ -47,11 +47,11 @@ class AppProvider extends ChangeNotifier {
   int get totalCVs =>
       _resumes.where((r) => r.documentType == DocumentType.cv).length;
   int get totalDownloads =>
-      _resumes.fold(0, (sum, r) => sum + r.downloadCount);
+      _resumes.fold(0, (total, r) => total + r.downloadCount);
   double get averageScore {
     final scored = _resumes.where((r) => r.lastScore != null).toList();
     if (scored.isEmpty) return 0;
-    return scored.fold(0, (sum, r) => sum + r.lastScore!) / scored.length;
+    return scored.fold(0, (total, r) => total + r.lastScore!) / scored.length;
   }
 
   Map<ResumeCategory, int> get categoryBreakdown {

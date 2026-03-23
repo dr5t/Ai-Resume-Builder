@@ -1,8 +1,11 @@
 import 'dart:convert';
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:http/http.dart' as http;
 import 'storage_service.dart';
 
 class AiService {
+  static const _baseUrl =
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+
   static Future<String?> _callGemini(String prompt) async {
     final storedKey = await StorageService.getApiKey();
     // Default API key fallback
@@ -12,19 +15,32 @@ class AiService {
         ? storedKey 
         : defaultApiKey;
 
-    try {
-      final callable = FirebaseFunctions.instance.httpsCallable('generateGeminiContent');
-      final result = await callable.call({
-        'prompt': prompt,
-        'userKey': apiKeyToUse != defaultApiKey ? apiKeyToUse : null,
-      });
+    if (apiKeyToUse == 'YOUR_DEFAULT_API_KEY_HERE') {
+      // Abort if the default key is a placeholder
+      // return null;
+    }
 
-      if (result.data != null && result.data['text'] != null) {
-        return result.data['text'] as String;
+    try {
+      final response = await http.post(
+        Uri.parse('$_baseUrl?key=$apiKeyToUse'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'contents': [
+            {
+              'parts': [
+                {'text': prompt}
+              ]
+            }
+          ]
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return data['candidates']?[0]?['content']?['parts']?[0]?['text'];
       }
     } catch (e) {
       // Silently fail – AI is optional
-      print("Cloud Function Error: $e");
     }
     return null;
   }
