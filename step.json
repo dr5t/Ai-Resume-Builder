@@ -1,0 +1,297 @@
+{
+    "project_name": "AI Resume & CV Builder Pro",
+    "project_type": "Full Stack SaaS Web App (Scalable to Mobile APK)",
+    "description": "A complete AI-powered Resume and CV Builder platform with admin panel, smart automation, resume scoring, chatbot support, analytics, and advanced UI/UX.",
+    "modules": {
+        "builder_types": [
+            "resume_builder",
+            "cv_generator"
+        ],
+        "authentication": {
+            "methods": [
+                "email_password",
+                "google_oauth"
+            ],
+            "security": [
+                "jwt_auth",
+                "bcrypt_hashing",
+                "session_management"
+            ]
+        },
+        "rate_limiting": {
+            "enabled": true,
+            "rules": {
+                "api_requests_per_minute": 60,
+                "ai_requests_per_hour": 20,
+                "resume_generation_limit_per_day": 10
+            },
+            "protection": [
+                "ip_based_limiting",
+                "user_based_limiting",
+                "ddos_protection",
+                "captcha_on_abuse"
+            ]
+        }
+    },
+    "roles": {
+        "user": {
+            "features": [
+                "create_resume",
+                "create_cv",
+                "edit_documents",
+                "delete_documents",
+                "download_pdf_docx_png",
+                "upload_photo",
+                "select_templates",
+                "use_ai_features",
+                "chat_with_ai",
+                "resume_scoring",
+                "cv_scoring"
+            ]
+        },
+        "admin": {
+            "login": [
+                "admin_id",
+                "password"
+            ],
+            "features": [
+                "manage_users",
+                "view_all_documents",
+                "delete_any_document",
+                "upload_templates",
+                "update_templates",
+                "delete_templates",
+                "manage_categories",
+                "view_analytics",
+                "handle_support_requests",
+                "feature_toggle_control"
+            ]
+        }
+    },
+    "builder_system": {
+        "input_sections": [
+            "personal_information",
+            "professional_summary",
+            "education",
+            "skills",
+            "projects",
+            "work_experience",
+            "certifications",
+            "languages",
+            "achievements",
+            "research_publications",
+            "references"
+        ],
+        "photo_upload": {
+            "formats": [
+                "jpg",
+                "jpeg",
+                "png"
+            ],
+            "features": [
+                "crop",
+                "resize",
+                "compress"
+            ]
+        },
+        "templates": {
+            "types": [
+                "modern",
+                "minimal",
+                "professional",
+                "creative",
+                "ats_friendly"
+            ],
+            "custom_upload": {
+                "enabled": true,
+                "formats": [
+                    "html",
+                    "docx"
+                ],
+                "placeholders": "{{variable_name}}"
+            }
+        },
+        "category_system": {
+            "categories": [
+                "sales",
+                "education",
+                "it",
+                "software",
+                "marketing"
+            ],
+            "templates_per_category": 5,
+            "auto_suggestion": true
+        }
+    },
+    "ai_features": {
+        "core": [
+            "resume_summary_generation",
+            "cv_summary_generation",
+            "experience_enhancement",
+            "skill_suggestions",
+            "grammar_correction",
+            "ats_optimization",
+            "job_description_matching"
+        ],
+        "advanced": [
+            "ai_resume_personalization",
+            "job_description_analyzer",
+            "cover_letter_generator",
+            "interview_question_generator",
+            "keyword_density_checker",
+            "skill_gap_analysis",
+            "career_recommendation"
+        ],
+        "chatbot": {
+            "enabled": true,
+            "position": "bottom_right",
+            "features": [
+                "real_time_chat",
+                "resume_help",
+                "career_guidance",
+                "technical_support"
+            ]
+        }
+    },
+    "scoring_system": {
+        "enabled": true,
+        "max_score": 100,
+        "criteria": [
+            "formatting",
+            "keywords",
+            "skills_match",
+            "experience_quality",
+            "grammar",
+            "ats_compatibility"
+        ],
+        "output": [
+            "score_display",
+            "improvement_suggestions",
+            "auto_fix_recommendations",
+            "resume_heatmap"
+        ]
+    },
+    "automation_features": [
+        "auto_resume_builder_from_old_resume",
+        "linkedin_import",
+        "smart_autofill",
+        "resume_version_control"
+    ],
+    "analytics": [
+        "resume_views_tracking",
+        "download_tracking",
+        "user_engagement",
+        "industry_benchmarking"
+    ],
+    "sharing_features": [
+        "public_resume_link",
+        "qr_code_generation",
+        "portfolio_integration"
+    ],
+    "template_system": [
+        "drag_and_drop_builder",
+        "template_marketplace",
+        "dark_mode_templates"
+    ],
+    "career_features": [
+        "job_recommendation_engine",
+        "internship_suggestions"
+    ],
+    "suggestion_system": [
+        "resume_building_guidance",
+        "real_time_tips",
+        "best_practices"
+    ],
+    "security": {
+        "features": [
+            "jwt_authentication",
+            "role_based_access_control",
+            "input_validation",
+            "file_validation",
+            "https_enforcement",
+            "xss_protection",
+            "csrf_protection"
+        ]
+    },
+    "monetization": {
+        "model": "freemium",
+        "features": [
+            "subscription_plans",
+            "premium_templates",
+            "ai_usage_credits",
+            "watermark_for_free_users"
+        ]
+    },
+    "ui_ux": {
+        "design": [
+            "glassmorphism",
+            "neon_gradients",
+            "liquid_animations"
+        ],
+        "layout": {
+            "navbar": "bottom",
+            "ai_button": "floating_bottom_right"
+        },
+        "animations": [
+            "smooth_transitions",
+            "hover_effects",
+            "page_animations",
+            "loading_skeletons"
+        ]
+    },
+    "frontend": {
+        "framework": "React.js",
+        "meta_framework": "Next.js",
+        "styling": "Tailwind CSS",
+        "animations": [
+            "Framer Motion",
+            "GSAP"
+        ]
+    },
+    "backend": {
+        "runtime": "Node.js",
+        "framework": "Express.js",
+        "features": [
+            "REST_API",
+            "template_engine",
+            "ai_integration",
+            "file_handling",
+            "rate_limiting_middleware"
+        ]
+    },
+    "database": {
+        "type": "MongoDB",
+        "collections": [
+            "users",
+            "documents",
+            "templates",
+            "admin",
+            "support_requests",
+            "analytics"
+        ]
+    },
+    "export": {
+        "formats": [
+            "pdf",
+            "docx",
+            "png"
+        ],
+        "tools": [
+            "puppeteer",
+            "pdf-lib"
+        ]
+    },
+    "deployment": {
+        "frontend": "Vercel",
+        "backend": "Render",
+        "database": "MongoDB Atlas",
+        "storage": "Cloudinary"
+    },
+    "future_scope": [
+        "mobile_app",
+        "voice_resume_builder",
+        "ai_avatar_resume",
+        "video_resume_generator",
+        "auto_job_apply"
+    ]
+}
