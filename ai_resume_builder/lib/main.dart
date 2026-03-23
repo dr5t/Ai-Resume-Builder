@@ -10,6 +10,7 @@ import 'screens/ai_tools_screen.dart';
 import 'screens/analytics_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/chatbot_screen.dart';
+import 'screens/admin_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,22 +40,28 @@ class ResumeBuilderApp extends StatelessWidget {
   }
 }
 
-/// Main shell with bottom navigation
 class MainShell extends StatelessWidget {
   const MainShell({super.key});
 
-  static const _screens = [
-    HomeScreen(),
-    AiToolsScreen(),
-    AnalyticsScreen(),
-    SettingsScreen(),
-  ];
+  List<Widget> _getScreens(bool isAdmin) {
+    var list = <Widget>[
+      const HomeScreen(),
+      const AiToolsScreen(),
+      const AnalyticsScreen(),
+    ];
+    if (isAdmin) list.add(const AdminScreen());
+    list.add(const SettingsScreen());
+    return list;
+  }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AppProvider>();
     final index = provider.currentNavIndex;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final isAdmin = provider.currentUserRole != UserRole.user;
+    final screens = _getScreens(isAdmin);
 
     return Scaffold(
       extendBody: true, // Content flows under the transparent bottom nav
@@ -78,7 +85,7 @@ class MainShell extends StatelessWidget {
         ),
         child: IndexedStack(
           index: index,
-          children: _screens,
+          children: screens,
         ),
       ),
       bottomNavigationBar: SafeArea(
@@ -96,23 +103,29 @@ class MainShell extends StatelessWidget {
               labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
               height: 65,
               elevation: 0,
-              destinations: const [
-                NavigationDestination(
+              destinations: [
+                const NavigationDestination(
                   icon: Icon(Icons.home_rounded),
                   selectedIcon: Icon(Icons.home_rounded, color: AppTheme.accent),
                   label: 'Home',
                 ),
-                NavigationDestination(
+                const NavigationDestination(
                   icon: Icon(Icons.auto_awesome_rounded),
                   selectedIcon: Icon(Icons.auto_awesome_rounded, color: AppTheme.accent),
                   label: 'AI Tools',
                 ),
-                NavigationDestination(
+                const NavigationDestination(
                   icon: Icon(Icons.analytics_rounded),
                   selectedIcon: Icon(Icons.analytics_rounded, color: AppTheme.accent),
                   label: 'Analytics',
                 ),
-                NavigationDestination(
+                if (isAdmin)
+                  const NavigationDestination(
+                    icon: Icon(Icons.admin_panel_settings_rounded),
+                    selectedIcon: Icon(Icons.admin_panel_settings_rounded, color: AppTheme.accent),
+                    label: 'Admin',
+                  ),
+                const NavigationDestination(
                   icon: Icon(Icons.settings_rounded),
                   selectedIcon: Icon(Icons.settings_rounded, color: AppTheme.accent),
                   label: 'Settings',

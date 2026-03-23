@@ -3,7 +3,36 @@ import 'package:uuid/uuid.dart';
 import '../models/resume_model.dart';
 import '../services/storage_service.dart';
 
+enum UserRole { user, admin, superAdmin }
+
+class MockUser {
+  final String id;
+  final String username;
+  UserRole role;
+
+  MockUser(this.id, this.username, this.role);
+}
+
 class AppProvider extends ChangeNotifier {
+  // Auth state
+  bool _isLoggedIn = false;
+  UserRole _currentUserRole = UserRole.user;
+  MockUser? _currentUser;
+
+  bool get isLoggedIn => _isLoggedIn;
+  UserRole get currentUserRole => _currentUserRole;
+  MockUser? get currentUser => _currentUser;
+
+  // Mock DB for dashboard management
+  final List<MockUser> _registeredUsers = [
+    MockUser('1', 'superadmin', UserRole.superAdmin),
+    MockUser('2', 'admin', UserRole.admin),
+    MockUser('3', 'user', UserRole.user),
+    MockUser('4', 'testuser', UserRole.user),
+  ];
+
+  List<MockUser> get allUsers => _registeredUsers;
+
   List<ResumeData> _resumes = [];
   ResumeData? _currentResume;
   bool _isDarkMode = false;
@@ -61,6 +90,54 @@ class AppProvider extends ChangeNotifier {
     StorageService.setDarkMode(_isDarkMode);
     notifyListeners();
   }
+
+  // ─── Authentication ──────────────────────────────────────────────────
+  Future<bool> login(String username, String password) async {
+    _isLoading = true;
+    notifyListeners();
+
+    await Future.delayed(const Duration(seconds: 1)); // Simulate network
+
+    try {
+      final user = _registeredUsers.firstWhere(
+        (u) => u.username.toLowerCase() == username.toLowerCase(),
+      );
+      _currentUser = user;
+      _currentUserRole = user.role;
+      _isLoggedIn = true;
+    } catch (_) {
+      // Create new user fallback for easy testing
+      final newUser = MockUser(const Uuid().v4(), username, UserRole.user);
+      _registeredUsers.add(newUser);
+      _currentUser = newUser;
+      _currentUserRole = UserRole.user;
+      _isLoggedIn = true;
+    }
+
+    _isLoading = false;
+    notifyListeners();
+    return true;
+  }
+
+  void logout() {
+    _isLoggedIn = false;
+    _currentUser = null;
+    _currentUserRole = UserRole.user;
+    _currentNavIndex = 0;
+    notifyListeners();
+  }
+
+  void updateUserRole(String userId, UserRole newRole) {
+    if (_currentUserRole == UserRole.superAdmin) {
+      final idx = _registeredUsers.indexWhere((u) => u.id == userId);
+      if (idx != -1) {
+        _registeredUsers[idx].role = newRole;
+        notifyListeners();
+      }
+    }
+  }
+
+  // ─── Document Management ──────────────────────────────────────────
 
   void createNewResume({DocumentType type = DocumentType.resume}) {
     _currentResume = ResumeData(

@@ -3,7 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import '../services/app_provider.dart';
 import '../theme/app_theme.dart';
-import '../main.dart';
+import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -24,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
     if (mounted) {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
-          pageBuilder: (c, a1, a2) => const MainShell(),
+          pageBuilder: (c, a1, a2) => const LoginScreen(),
           transitionsBuilder: (c, animation, a2, child) {
             return FadeTransition(opacity: animation, child: child);
           },
