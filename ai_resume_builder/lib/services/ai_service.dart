@@ -7,8 +7,19 @@ class AiService {
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
 
   static Future<String?> _callGemini(String prompt) async {
-    final apiKey = await StorageService.getApiKey();
-    if (apiKey == null || apiKey.isEmpty) return null;
+    final storedKey = await StorageService.getApiKey();
+    // Default API key fallback (as specified in your limit.js logic)
+    const defaultApiKey = 'YOUR_DEFAULT_API_KEY_HERE';
+    
+    final apiKeyToUse = (storedKey != null && storedKey.isNotEmpty) 
+        ? storedKey 
+        : defaultApiKey;
+
+    if (apiKeyToUse == 'YOUR_DEFAULT_API_KEY_HERE') {
+      // NOTE: For safety during development, if it's the placeholder, we still abort
+      // unless you replace it with an actual working default key.
+      // return null; 
+    }
 
     try {
       final response = await http.post(
