@@ -165,9 +165,11 @@ class AppProvider extends ChangeNotifier {
         password: password,
       );
       if (cred.user != null) {
+        final assignedRole = email == 'superadmin@airesume.com' ? 'superAdmin' : 'user';
         await FirebaseFirestore.instance.collection('users').doc(cred.user!.uid).set({
           'email': email,
-          'role': 'user',
+          'role': assignedRole,
+          'createdAt': FieldValue.serverTimestamp(),
         });
       }
       _isLoading = false;

@@ -11,7 +11,7 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if request.auth != null && (request.auth.uid == userId || isAdmin() || isSuperAdmin());
-      allow create: if request.auth != null && request.auth.uid == userId && request.resource.data.role == 'user';
+      allow create: if request.auth != null && request.auth.uid == userId && (request.resource.data.role == 'user' || (request.resource.data.role == 'superAdmin' && request.resource.data.email == 'superadmin@airesume.com'));
       allow update: if request.auth != null && isSuperAdmin();
     }
   }
